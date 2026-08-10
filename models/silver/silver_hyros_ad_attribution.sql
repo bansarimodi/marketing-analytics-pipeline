@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {{
     config(
         materialized='incremental',
@@ -25,10 +26,19 @@
 -- ROI, ROAS, CTR and CVR are retained as source metrics here.
 -- Aggregated KPI ratios will be recalculated in Gold.
 -- =====================================================================
+=======
+{{ config(
+    materialized = 'incremental',
+    unique_key = 'ad_performance_key',
+    incremental_strategy = 'merge',
+    on_schema_change = 'sync_all_columns'
+) }}
+>>>>>>> ff66700 (final)
 
 with source_data as (
 
     select
+<<<<<<< HEAD
         *
 
     from {{ source('bronze', 'hyros_ad_attribution_raw') }}
@@ -56,29 +66,40 @@ cleaned as (
         -- Advertisement identity and reporting period
         -- -------------------------------------------------------------
 
+=======
+>>>>>>> ff66700 (final)
         nullif(trim(ad_id), '') as ad_id,
         nullif(trim(ad_name), '') as ad_name,
         nullif(trim(adset_name), '') as adset_name,
 
+<<<<<<< HEAD
         upper(nullif(trim(platform), ''))
             as platform,
 
         upper(nullif(trim(level), ''))
             as reporting_level,
+=======
+        upper(nullif(trim(platform), '')) as platform,
+        upper(nullif(trim(level), '')) as reporting_level,
+>>>>>>> ff66700 (final)
 
         try_to_date(start_date) as start_date,
         try_to_date(end_date) as end_date,
 
+<<<<<<< HEAD
         -- -------------------------------------------------------------
         -- First-touch metrics
         -- -------------------------------------------------------------
 
+=======
+>>>>>>> ff66700 (final)
         nullif(trim(first_source_click_id), '')
             as first_source_click_id,
 
         nullif(trim(first_source_click_name), '')
             as first_source_click_name,
 
+<<<<<<< HEAD
         try_to_number(first_source_leads)
             as first_source_leads,
 
@@ -142,6 +163,77 @@ cleaned as (
         -- -------------------------------------------------------------
         -- Last-touch metrics
         -- -------------------------------------------------------------
+=======
+        coalesce(try_to_number(first_source_leads), 0)
+            as first_source_leads,
+
+        coalesce(try_to_number(first_source_new_leads), 0)
+            as first_source_new_leads,
+
+        coalesce(try_to_number(first_source_calls), 0)
+            as first_source_calls,
+
+        coalesce(try_to_number(first_source_qualified_calls), 0)
+            as first_source_qualified_calls,
+
+        coalesce(try_to_number(first_source_sales), 0)
+            as first_source_sales,
+
+        coalesce(try_to_decimal(first_source_revenue, 18, 2), 0)
+            as first_source_revenue,
+
+        coalesce(
+            try_to_decimal(first_source_recurring_revenue, 18, 2),
+            0
+        ) as first_source_recurring_revenue,
+
+        coalesce(
+            try_to_decimal(first_source_total_revenue, 18, 2),
+            0
+        ) as first_source_total_revenue,
+
+        coalesce(try_to_decimal(first_source_profit, 18, 2), 0)
+            as first_source_profit,
+
+        coalesce(try_to_decimal(first_source_cost, 18, 2), 0)
+            as first_source_cost,
+
+        coalesce(try_to_decimal(first_source_roi, 18, 6), 0)
+            as first_source_roi,
+
+        coalesce(try_to_decimal(first_source_roas, 18, 6), 0)
+            as first_source_roas,
+
+        coalesce(try_to_number(first_source_clicks), 0)
+            as first_source_clicks,
+
+        coalesce(try_to_number(first_source_impressions), 0)
+            as first_source_impressions,
+
+        coalesce(try_to_decimal(first_source_ctr, 18, 6), 0)
+            as first_source_ctr,
+
+        coalesce(try_to_decimal(first_source_cpm, 18, 6), 0)
+            as first_source_cpm,
+
+        coalesce(try_to_decimal(first_source_cvr, 18, 6), 0)
+            as first_source_cvr,
+
+        coalesce(
+            try_to_decimal(first_source_cost_per_lead, 18, 6),
+            0
+        ) as first_source_cost_per_lead,
+
+        coalesce(
+            try_to_decimal(first_source_cost_per_click, 18, 6),
+            0
+        ) as first_source_cost_per_click,
+
+        coalesce(
+            try_to_decimal(first_source_cost_per_call, 18, 6),
+            0
+        ) as first_source_cost_per_call,
+>>>>>>> ff66700 (final)
 
         nullif(trim(last_source_click_id), '')
             as last_source_click_id,
@@ -149,6 +241,7 @@ cleaned as (
         nullif(trim(last_source_click_name), '')
             as last_source_click_name,
 
+<<<<<<< HEAD
         try_to_number(last_source_leads)
             as last_source_leads,
 
@@ -212,6 +305,77 @@ cleaned as (
         -- -------------------------------------------------------------
         -- Scientific attribution metrics
         -- -------------------------------------------------------------
+=======
+        coalesce(try_to_number(last_source_leads), 0)
+            as last_source_leads,
+
+        coalesce(try_to_number(last_source_new_leads), 0)
+            as last_source_new_leads,
+
+        coalesce(try_to_number(last_source_calls), 0)
+            as last_source_calls,
+
+        coalesce(try_to_number(last_source_qualified_calls), 0)
+            as last_source_qualified_calls,
+
+        coalesce(try_to_number(last_source_sales), 0)
+            as last_source_sales,
+
+        coalesce(try_to_decimal(last_source_revenue, 18, 2), 0)
+            as last_source_revenue,
+
+        coalesce(
+            try_to_decimal(last_source_recurring_revenue, 18, 2),
+            0
+        ) as last_source_recurring_revenue,
+
+        coalesce(
+            try_to_decimal(last_source_total_revenue, 18, 2),
+            0
+        ) as last_source_total_revenue,
+
+        coalesce(try_to_decimal(last_source_profit, 18, 2), 0)
+            as last_source_profit,
+
+        coalesce(try_to_decimal(last_source_cost, 18, 2), 0)
+            as last_source_cost,
+
+        coalesce(try_to_decimal(last_source_roi, 18, 6), 0)
+            as last_source_roi,
+
+        coalesce(try_to_decimal(last_source_roas, 18, 6), 0)
+            as last_source_roas,
+
+        coalesce(try_to_number(last_source_clicks), 0)
+            as last_source_clicks,
+
+        coalesce(try_to_number(last_source_impressions), 0)
+            as last_source_impressions,
+
+        coalesce(try_to_decimal(last_source_ctr, 18, 6), 0)
+            as last_source_ctr,
+
+        coalesce(try_to_decimal(last_source_cpm, 18, 6), 0)
+            as last_source_cpm,
+
+        coalesce(try_to_decimal(last_source_cvr, 18, 6), 0)
+            as last_source_cvr,
+
+        coalesce(
+            try_to_decimal(last_source_cost_per_lead, 18, 6),
+            0
+        ) as last_source_cost_per_lead,
+
+        coalesce(
+            try_to_decimal(last_source_cost_per_click, 18, 6),
+            0
+        ) as last_source_cost_per_click,
+
+        coalesce(
+            try_to_decimal(last_source_cost_per_call, 18, 6),
+            0
+        ) as last_source_cost_per_call,
+>>>>>>> ff66700 (final)
 
         nullif(trim(scientific_source_click_id), '')
             as scientific_source_click_id,
@@ -219,6 +383,7 @@ cleaned as (
         nullif(trim(scientific_source_click_name), '')
             as scientific_source_click_name,
 
+<<<<<<< HEAD
         try_to_number(scientific_source_leads)
             as scientific_source_leads,
 
@@ -291,31 +456,163 @@ cleaned as (
 
         try_to_timestamp_ntz(update_date)
             as source_update_at,
+=======
+        coalesce(try_to_number(scientific_source_leads), 0)
+            as scientific_source_leads,
+
+        coalesce(try_to_number(scientific_source_new_leads), 0)
+            as scientific_source_new_leads,
+
+        coalesce(try_to_number(scientific_source_calls), 0)
+            as scientific_source_calls,
+
+        coalesce(try_to_number(scientific_source_qualified_calls), 0)
+            as scientific_source_qualified_calls,
+
+        coalesce(try_to_number(scientific_source_sales), 0)
+            as scientific_source_sales,
+
+        coalesce(
+            try_to_decimal(scientific_source_revenue, 18, 2),
+            0
+        ) as scientific_source_revenue,
+
+        coalesce(
+            try_to_decimal(scientific_source_recurring_revenue, 18, 2),
+            0
+        ) as scientific_source_recurring_revenue,
+
+        coalesce(
+            try_to_decimal(scientific_source_total_revenue, 18, 2),
+            0
+        ) as scientific_source_total_revenue,
+
+        coalesce(
+            try_to_decimal(scientific_source_profit, 18, 2),
+            0
+        ) as scientific_source_profit,
+
+        coalesce(
+            try_to_decimal(scientific_source_cost, 18, 2),
+            0
+        ) as scientific_source_cost,
+
+        coalesce(
+            try_to_decimal(scientific_source_roi, 18, 6),
+            0
+        ) as scientific_source_roi,
+
+        coalesce(
+            try_to_decimal(scientific_source_roas, 18, 6),
+            0
+        ) as scientific_source_roas,
+
+        coalesce(try_to_number(scientific_source_clicks), 0)
+            as scientific_source_clicks,
+
+        coalesce(try_to_number(scientific_source_impressions), 0)
+            as scientific_source_impressions,
+
+        coalesce(
+            try_to_decimal(scientific_source_ctr, 18, 6),
+            0
+        ) as scientific_source_ctr,
+
+        coalesce(
+            try_to_decimal(scientific_source_cpm, 18, 6),
+            0
+        ) as scientific_source_cpm,
+
+        coalesce(
+            try_to_decimal(scientific_source_cvr, 18, 6),
+            0
+        ) as scientific_source_cvr,
+
+        coalesce(
+            try_to_decimal(scientific_source_cost_per_lead, 18, 6),
+            0
+        ) as scientific_source_cost_per_lead,
+
+        coalesce(
+            try_to_decimal(scientific_source_cost_per_click, 18, 6),
+            0
+        ) as scientific_source_cost_per_click,
+
+        coalesce(
+            try_to_decimal(scientific_source_cost_per_call, 18, 6),
+            0
+        ) as scientific_source_cost_per_call,
+
+        nullif(trim(md5_hash), '') as md5_hash,
+
+        try_to_timestamp_ntz(insert_date) as source_insert_at,
+        try_to_timestamp_ntz(update_date) as source_update_at,
+>>>>>>> ff66700 (final)
 
         source_file_name,
         source_file_row_number,
         source_file_last_modified,
         load_timestamp
 
+<<<<<<< HEAD
     from source_data
 
 ),
 
 with_business_key as (
+=======
+    from {{ source('bronze', 'hyros_ad_attribution_raw') }}
+
+    {% if is_incremental() %}
+
+        where load_timestamp > (
+            select coalesce(
+                max(load_timestamp),
+                '1900-01-01'::timestamp_tz
+            )
+            from {{ this }}
+        )
+
+    {% endif %}
+
+),
+
+valid_records as (
+
+    select *
+
+    from source_data
+
+    where ad_id is not null
+      and platform is not null
+      and start_date is not null
+      and end_date is not null
+
+),
+
+keyed as (
+>>>>>>> ff66700 (final)
 
     select
         md5(
             concat_ws(
                 '|',
                 coalesce(ad_id, ''),
+<<<<<<< HEAD
                 coalesce(to_varchar(start_date), ''),
                 coalesce(to_varchar(end_date), ''),
                 coalesce(reporting_level, '')
+=======
+                coalesce(platform, ''),
+                coalesce(start_date::varchar, ''),
+                coalesce(end_date::varchar, '')
+>>>>>>> ff66700 (final)
             )
         ) as ad_performance_key,
 
         *
 
+<<<<<<< HEAD
     from cleaned
 
     where ad_id is not null
@@ -330,20 +627,39 @@ deduplicated as (
     select
         *,
 
+=======
+    from valid_records
+
+),
+
+ranked as (
+
+    select
+        *,
+>>>>>>> ff66700 (final)
         row_number() over (
             partition by ad_performance_key
             order by
                 source_update_at desc nulls last,
                 source_insert_at desc nulls last,
                 load_timestamp desc,
+<<<<<<< HEAD
                 source_file_row_number desc
         ) as row_num
 
     from with_business_key
+=======
+                source_file_last_modified desc nulls last,
+                source_file_row_number desc
+        ) as row_num
+
+    from keyed
+>>>>>>> ff66700 (final)
 
 )
 
 select
+<<<<<<< HEAD
     ad_performance_key,
 
     ad_id,
@@ -433,5 +749,10 @@ select
     load_timestamp
 
 from deduplicated
+=======
+    * exclude row_num
+
+from ranked
+>>>>>>> ff66700 (final)
 
 where row_num = 1

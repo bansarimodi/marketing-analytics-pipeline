@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {{
     config(
         materialized='table'
@@ -43,6 +44,63 @@ date_boundaries as (
 
     where date_value is not null
 
+=======
+{{ config(
+    materialized = 'table',
+    schema = 'gold'
+) }}
+
+with source_dates as (
+
+    select start_date as full_date
+    from {{ ref('silver_hyros_ad_attribution') }}
+    where start_date is not null
+
+    union
+
+    select end_date
+    from {{ ref('silver_hyros_ad_attribution') }}
+    where end_date is not null
+
+    union
+
+    select created_at::date
+    from {{ ref('silver_hyros_leads') }}
+    where created_at is not null
+
+    union
+
+    select first_source_click_at::date
+    from {{ ref('silver_hyros_leads') }}
+    where first_source_click_at is not null
+
+    union
+
+    select last_source_click_at::date
+    from {{ ref('silver_hyros_leads') }}
+    where last_source_click_at is not null
+
+    union
+
+    select activity_log_at::date
+    from {{ ref('silver_marketing_inbound_campaign') }}
+    where activity_log_at is not null
+
+    union
+
+    select triage_call_date
+    from {{ ref('silver_marketing_inbound_campaign') }}
+    where triage_call_date is not null
+),
+
+date_range as (
+
+    select
+        min(full_date) as min_date,
+        max(full_date) as max_date
+    from source_dates
+
+>>>>>>> ff66700 (final)
 ),
 
 generated_dates as (
@@ -51,25 +109,41 @@ generated_dates as (
         dateadd(
             day,
             seq4(),
+<<<<<<< HEAD
             minimum_date
         )::date as date_day,
 
         maximum_date
 
     from date_boundaries,
+=======
+            min_date
+        )::date as full_date,
+        max_date
+    from date_range,
+>>>>>>> ff66700 (final)
          table(generator(rowcount => 10000))
 
 ),
 
+<<<<<<< HEAD
 final_dates as (
 
     select date_day
     from generated_dates
     where date_day <= maximum_date
+=======
+date_spine as (
+
+    select full_date
+    from generated_dates
+    where full_date <= max_date
+>>>>>>> ff66700 (final)
 
 )
 
 select
+<<<<<<< HEAD
     date_day,
 
     to_number(to_char(date_day, 'YYYYMMDD'))
@@ -96,3 +170,23 @@ select
     end as is_weekend
 
 from final_dates
+=======
+    to_number(
+        to_char(full_date, 'YYYYMMDD')
+    ) as date_key,
+
+    full_date,
+
+    year(full_date) as year,
+    quarter(full_date) as quarter_number,
+    month(full_date) as month_number,
+    monthname(full_date) as month_name,
+    weekofyear(full_date) as week_number,
+    day(full_date) as day_of_month,
+    dayofweekiso(full_date) as day_of_week_number,
+    dayname(full_date) as day_name
+
+from date_spine
+
+order by full_date
+>>>>>>> ff66700 (final)

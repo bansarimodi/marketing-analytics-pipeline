@@ -1,6 +1,7 @@
 version: 2
 
 models:
+<<<<<<< HEAD
   - name: silver_hyros_leads
     description: >
       Cleaned, typed, and deduplicated lead attribution records.
@@ -50,19 +51,42 @@ models:
 
     columns:
       - name: ad_performance_key
+=======
+  - name: silver_hyros_ad_attribution
+    description: >
+      Cleaned and deduplicated advertisement performance data containing
+      first-touch, last-touch, and scientific attribution metrics.
+
+    columns:
+      - name: ad_performance_key
+        description: Unique key for an advertisement performance reporting record.
+>>>>>>> ff66700 (final)
         data_tests:
           - not_null
           - unique
 
       - name: ad_id
+<<<<<<< HEAD
         data_tests:
           - not_null
 
       - name: start_date
+=======
+        description: Advertisement identifier.
+        data_tests:
+          - not_null
+
+      - name: platform
+        description: Marketing platform.
+
+      - name: start_date
+        description: Start date of the reporting period.
+>>>>>>> ff66700 (final)
         data_tests:
           - not_null
 
       - name: end_date
+<<<<<<< HEAD
         data_tests:
           - not_null
 
@@ -73,3 +97,74 @@ models:
       - name: md5_hash
         data_tests:
           - not_null
+=======
+        description: End date of the reporting period.
+        data_tests:
+          - not_null
+
+      - name: first_source_cost
+        description: First-touch marketing cost.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: last_source_cost
+        description: Last-touch marketing cost.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: scientific_source_cost
+        description: Scientific-attribution marketing cost.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+  - name: silver_hyros_leads
+    description: >
+      Cleaned and deduplicated lead-level dataset containing first-touch
+      and last-touch marketing attribution.
+
+    columns:
+      - name: lead_id
+        description: Unique masked lead identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: created_at
+        description: Timestamp when the lead was created.
+        data_tests:
+          - not_null
+
+      - name: first_source_platform_name
+        description: First-touch marketing platform.
+
+      - name: last_source_platform_name
+        description: Last-touch marketing platform.
+
+  - name: silver_marketing_inbound_campaign
+    description: >
+      Cleaned and deduplicated sales-pipeline dataset containing the latest
+      available sales status for each lead.
+
+    columns:
+      - name: lead_id
+        description: Unique lead identifier for the current sales-pipeline record.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: activity_log_at
+        description: Timestamp of the latest recorded sales activity.
+
+      - name: contracted_value
+        description: Contracted sales value.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+>>>>>>> ff66700 (final)

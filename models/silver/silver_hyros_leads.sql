@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {{
     config(
         materialized='incremental',
@@ -21,10 +22,19 @@
 --   - Keep the latest version of each lead
 --   - Preserve source lineage metadata
 -- =====================================================================
+=======
+{{ config(
+    materialized = 'incremental',
+    unique_key = 'lead_id',
+    incremental_strategy = 'merge',
+    on_schema_change = 'sync_all_columns'
+) }}
+>>>>>>> ff66700 (final)
 
 with source_data as (
 
     select
+<<<<<<< HEAD
         *
 
     from {{ source('bronze', 'hyros_leads_raw') }}
@@ -54,14 +64,19 @@ cleaned as (
         -- Lead identity
         -- -------------------------------------------------------------
 
+=======
+>>>>>>> ff66700 (final)
         nullif(trim(lead_id), '') as lead_id,
 
         try_to_timestamp_ntz(created_date) as created_at,
 
+<<<<<<< HEAD
         -- -------------------------------------------------------------
         -- First-touch attribution
         -- -------------------------------------------------------------
 
+=======
+>>>>>>> ff66700 (final)
         try_to_timestamp_ntz(first_source_click_date)
             as first_source_click_at,
 
@@ -95,10 +110,13 @@ cleaned as (
         nullif(trim(first_source_ad_id), '')
             as first_source_ad_id,
 
+<<<<<<< HEAD
         -- -------------------------------------------------------------
         -- Last-touch attribution
         -- -------------------------------------------------------------
 
+=======
+>>>>>>> ff66700 (final)
         try_to_timestamp_ntz(last_source_click_date)
             as last_source_click_at,
 
@@ -132,10 +150,13 @@ cleaned as (
         nullif(trim(last_source_ad_id), '')
             as last_source_ad_id,
 
+<<<<<<< HEAD
         -- -------------------------------------------------------------
         -- Source audit fields
         -- -------------------------------------------------------------
 
+=======
+>>>>>>> ff66700 (final)
         nullif(trim(md5_hash), '') as md5_hash,
 
         try_to_timestamp_ntz(insert_date)
@@ -149,6 +170,7 @@ cleaned as (
         source_file_last_modified,
         load_timestamp
 
+<<<<<<< HEAD
     from source_data
 
 ),
@@ -158,6 +180,28 @@ deduplicated as (
     select
         *,
 
+=======
+    from {{ source('bronze', 'hyros_leads_raw') }}
+
+    {% if is_incremental() %}
+
+        where load_timestamp > (
+            select coalesce(
+                max(load_timestamp),
+                '1900-01-01'::timestamp_tz
+            )
+            from {{ this }}
+        )
+
+    {% endif %}
+
+),
+
+ranked as (
+
+    select
+        *,
+>>>>>>> ff66700 (final)
         row_number() over (
             partition by lead_id
             order by
@@ -167,13 +211,18 @@ deduplicated as (
                 source_file_row_number desc
         ) as row_num
 
+<<<<<<< HEAD
     from cleaned
+=======
+    from source_data
+>>>>>>> ff66700 (final)
 
     where lead_id is not null
 
 )
 
 select
+<<<<<<< HEAD
     lead_id,
     created_at,
 
@@ -211,5 +260,10 @@ select
     load_timestamp
 
 from deduplicated
+=======
+    * exclude row_num
+
+from ranked
+>>>>>>> ff66700 (final)
 
 where row_num = 1

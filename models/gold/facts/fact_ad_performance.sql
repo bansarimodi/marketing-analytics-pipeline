@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {{
     config(
         materialized='table'
@@ -275,3 +276,91 @@ select
     end as calculated_cost_per_call
 
 from combined
+=======
+{{ config(
+    materialized = 'table',
+    schema = 'gold'
+) }}
+
+select
+    ad_performance_key,
+
+    md5(
+        concat_ws(
+            '|',
+            platform,
+            ad_id
+        )
+    ) as ad_key,
+
+    md5(platform) as platform_key,
+
+    to_number(
+        to_char(start_date, 'YYYYMMDD')
+    ) as start_date_key,
+
+    to_number(
+        to_char(end_date, 'YYYYMMDD')
+    ) as end_date_key,
+
+    ad_id,
+    reporting_level,
+
+    /* First-Touch measures */
+
+    first_source_leads,
+    first_source_new_leads,
+    first_source_calls,
+    first_source_qualified_calls,
+    first_source_sales,
+
+    first_source_revenue,
+    first_source_recurring_revenue,
+    first_source_total_revenue,
+    first_source_profit,
+    first_source_cost,
+
+    first_source_clicks,
+    first_source_impressions,
+
+    first_source_roi,
+    first_source_roas,
+    first_source_ctr,
+    first_source_cpm,
+    first_source_cvr,
+    first_source_cost_per_lead,
+    first_source_cost_per_click,
+    first_source_cost_per_call,
+
+    /* Last-Touch measures */
+
+    last_source_leads,
+    last_source_new_leads,
+    last_source_calls,
+    last_source_qualified_calls,
+    last_source_sales,
+
+    last_source_revenue,
+    last_source_recurring_revenue,
+    last_source_total_revenue,
+    last_source_profit,
+    last_source_cost,
+
+    last_source_clicks,
+    last_source_impressions,
+
+    last_source_roi,
+    last_source_roas,
+    last_source_ctr,
+    last_source_cpm,
+    last_source_cvr,
+    last_source_cost_per_lead,
+    last_source_cost_per_click,
+    last_source_cost_per_call,
+
+    source_file_name,
+    source_update_at,
+    load_timestamp
+
+from {{ ref('silver_hyros_ad_attribution') }}
+>>>>>>> ff66700 (final)

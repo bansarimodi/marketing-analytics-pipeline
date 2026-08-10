@@ -1,6 +1,7 @@
 version: 2
 
 models:
+<<<<<<< HEAD
   - name: dim_ad
     description: Latest descriptive record for each advertisement.
     columns:
@@ -26,18 +27,46 @@ models:
           - unique
 
       - name: date_key
+=======
+  # ============================================================
+  # DIMENSIONS
+  # ============================================================
+
+  - name: dim_date
+    description: One record per reporting or business activity date.
+
+    columns:
+      - name: date_key
+        description: Numeric date key in YYYYMMDD format.
+>>>>>>> ff66700 (final)
         data_tests:
           - not_null
           - unique
 
+<<<<<<< HEAD
   - name: fact_lead_attribution
     description: First-touch and last-touch attribution for each lead.
     columns:
       - name: lead_attribution_key
+=======
+      - name: full_date
+        description: Calendar date.
         data_tests:
           - not_null
           - unique
 
+  - name: dim_platform
+    description: One record per marketing platform.
+
+    columns:
+      - name: platform_key
+        description: Unique platform key.
+>>>>>>> ff66700 (final)
+        data_tests:
+          - not_null
+          - unique
+
+<<<<<<< HEAD
       - name: lead_id
         data_tests:
           - not_null
@@ -54,10 +83,69 @@ models:
     description: Advertisement metrics unpivoted by attribution model.
     columns:
       - name: ad_attribution_fact_key
+=======
+      - name: platform_name
+        description: Marketing platform name.
         data_tests:
           - not_null
           - unique
 
+  - name: dim_ad
+    description: One record per advertisement and platform.
+
+    columns:
+      - name: ad_key
+        description: Unique advertisement and platform key.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: platform_key
+        description: Foreign key to the platform dimension.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_platform')
+                field: platform_key
+
+  - name: dim_campaign
+    description: One record per campaign and platform.
+
+    columns:
+      - name: campaign_key
+        description: Unique campaign and platform key.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: platform_key
+        description: Foreign key to the platform dimension.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_platform')
+                field: platform_key
+
+  # ============================================================
+  # FACTS
+  # ============================================================
+
+  - name: fact_ad_performance
+    description: >
+      One advertisement-performance record per advertisement,
+      platform and reporting period.
+
+    columns:
+      - name: ad_performance_key
+        description: Unique advertisement-performance fact key.
+>>>>>>> ff66700 (final)
+        data_tests:
+          - not_null
+          - unique
+
+<<<<<<< HEAD
       - name: ad_id
         data_tests:
           - not_null
@@ -75,10 +163,173 @@ models:
     description: Sales-funnel activity with derived stage indicators.
     columns:
       - name: inbound_activity_key
+=======
+      - name: ad_key
+        description: Foreign key to the advertisement dimension.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_ad')
+                field: ad_key
+
+      - name: platform_key
+        description: Foreign key to the platform dimension.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_platform')
+                field: platform_key
+
+      - name: start_date_key
+        description: Reporting-period start-date key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: end_date_key
+        description: Reporting-period end-date key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: first_source_cost
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: last_source_cost
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+  - name: fact_lead_attribution
+    description: >
+      One lead-level record containing First-Touch and Last-Touch
+      marketing attribution keys and attributes.
+
+    columns:
+      - name: lead_attribution_fact_key
+        description: Unique lead-attribution fact key.
+>>>>>>> ff66700 (final)
         data_tests:
           - not_null
           - unique
 
       - name: lead_id
+<<<<<<< HEAD
         data_tests:
           - not_null
+=======
+        description: Unique masked lead identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: created_date_key
+        description: Lead-created date key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: first_platform_key
+        description: First-Touch platform key.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_platform')
+                field: platform_key
+
+      - name: last_platform_key
+        description: Last-Touch platform key.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_platform')
+                field: platform_key
+
+      - name: first_campaign_key
+        description: First-Touch campaign key.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_campaign')
+                field: campaign_key
+
+      - name: last_campaign_key
+        description: Last-Touch campaign key.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_campaign')
+                field: campaign_key
+
+      - name: first_ad_key
+        description: First-Touch advertisement key.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_ad')
+                field: ad_key
+
+      - name: last_ad_key
+        description: Last-Touch advertisement key.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_ad')
+                field: ad_key
+
+  - name: fact_sales_funnel
+    description: >
+      One latest sales-pipeline record per lead containing triage,
+      strategy-call, sale-status and contracted-value information.
+
+    columns:
+      - name: sales_funnel_fact_key
+        description: Unique sales-funnel fact key.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: lead_id
+        description: Unique pipeline lead identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: activity_date_key
+        description: Latest sales-activity date key.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: triage_date_key
+        description: Triage-call date key.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: contracted_value
+        description: Contracted sales value.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+>>>>>>> ff66700 (final)
